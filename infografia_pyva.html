@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PYVA - Traductor Inteligente de Python a Java</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg: #0B1020;
+            --primary: #FF6B00;
+            --secondary: #00D4FF;
+            --text: #F5F5F5;
+            --text-muted: #A0AABF;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --card-hover: rgba(255, 255, 255, 0.08);
+            --gradient-1: linear-gradient(135deg, #FF6B00, #FF3300);
+            --gradient-2: linear-gradient(135deg, #00D4FF, #0077FF);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Background Glows */
+        .bg-glow {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.4;
+            z-index: -1;
+            animation: float 10s infinite ease-in-out alternate;
+        }
+        .glow-1 { top: -10%; left: -10%; width: 500px; height: 500px; background: var(--primary); }
+        .glow-2 { top: 40%; right: -10%; width: 600px; height: 600px; background: var(--secondary); animation-delay: -5s; }
+        .glow-3 { bottom: -10%; left: 20%; width: 400px; height: 400px; background: #8A2BE2; }
+
+        @keyframes float {
+            0% { transform: translateY(0) scale(1); }
+            100% { transform: translateY(50px) scale(1.1); }
+        }
+
+        /* Typography & Utility */
+        h1, h2, h3, h4 { color: #fff; font-weight: 800; }
+        .text-gradient {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .text-gradient-orange {
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .text-gradient-blue {
+            background: var(--gradient-2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        section {
+            padding: 100px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 50px;
+            position: relative;
+        }
+        
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 30px;
+            transition: all 0.4s ease;
+        }
+        
+        .glass-panel:hover {
+            transform: translateY(-5px);
+            background: var(--card-hover);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        /* Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+        .hero-badge {
+            background: rgba(255, 107, 0, 0.1);
+            color: var(--primary);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 107, 0, 0.3);
+            display: inline-block;
+        }
+        .hero h1 { font-size: 5rem; letter-spacing: -2px; margin-bottom: 20px; line-height: 1.1; }
+        .hero p.subtitle { font-size: 1.5rem; color: var(--text-muted); max-width: 800px; margin-bottom: 40px; }
+        
+        .hero-meta {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 50px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .meta-item {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            padding: 15px 25px;
+            border-radius: 12px;
+            text-align: left;
+        }
+        .meta-item i { color: var(--secondary); margin-right: 10px; font-size: 1.2rem; }
+        .meta-item strong { display: block; font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+        .btn {
+            background: var(--gradient-1);
+            color: white;
+            padding: 16px 40px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(255, 107, 0, 0.3);
+        }
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 30px rgba(255, 107, 0, 0.5);
+        }
+
+        /* Grid Layouts */
+        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 30px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; }
+
+        @media (max-width: 900px) {
+            .grid-4, .grid-3 { grid-template-columns: repeat(2, 1fr); }
+            .hero h1 { font-size: 3.5rem; }
+        }
+        @media (max-width: 600px) {
+            .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 2.5rem; }
+        }
+
+        /* Section 1: Problema */
+        .problem-card i {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+        .problem-card h3 { margin-bottom: 10px; }
+
+        /* Section 2: Design Thinking */
+        .empathy-map {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            grid-template-rows: auto auto;
+            gap: 20px;
+            align-items: center;
+            position: relative;
+        }
+        .empathy-center {
+            grid-column: 2;
+            grid-row: 1 / 3;
+            text-align: center;
+        }
+        .empathy-center i { font-size: 5rem; color: var(--secondary); background: var(--glass-bg); padding: 30px; border-radius: 50%; border: 1px solid var(--glass-border); }
+        .empathy-card { padding: 20px; border-radius: 16px; background: var(--glass-bg); border: 1px solid var(--glass-border); position: relative; }
+        .empathy-card h4 { color: var(--primary); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+        
+        .ideation-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 40px;
+        }
+        .tag {
+            padding: 10px 20px;
+            border-radius: 50px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: all 0.3s;
+        }
+        .tag.winner {
+            background: rgba(0, 212, 255, 0.1);
+            border-color: var(--secondary);
+            color: var(--secondary);
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+
+        /* Section 3: Architecture */
+        .pipeline {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 50px;
+        }
+        .pipe-node {
+            flex: 1;
+            min-width: 150px;
+            text-align: center;
+            padding: 25px 15px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            position: relative;
+        }
+        .pipe-node i { font-size: 2.5rem; color: var(--primary); margin-bottom: 15px; display: block; }
+        .pipe-arrow { color: var(--text-muted); font-size: 1.5rem; }
+        
+        /* Section 4: Datos */
+        .data-card { text-align: center; }
+        .data-card .percent {
+            font-size: 3rem;
+            font-weight: 800;
+            background: var(--gradient-2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 10px 0;
+        }
+
+        /* Section 6: Metrics */
+        .dashboard {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        .metric-item {
+            text-align: center;
+            position: relative;
+            width: 200px;
+        }
+        .circular-chart {
+            display: block;
+            margin: 0 auto;
+            max-width: 80%;
+            max-height: 250px;
+        }
+        .circle-bg { fill: none; stroke: var(--glass-border); stroke-width: 3.8; }
+        .circle { fill: none; stroke-width: 2.8; stroke-linecap: round; transition: stroke-dasharray 1.5s ease-out; }
+        .circle-orange { stroke: var(--primary); }
+        .circle-blue { stroke: var(--secondary); }
+        .circle-purple { stroke: #8A2BE2; }
+        .percentage { fill: #fff; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.5em; font-weight: bold; text-anchor: middle; }
+        .metric-label { margin-top: 15px; font-weight: 600; color: var(--text-muted); }
+
+        /* Section 7: Kanban / Backlog */
+        .kanban-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+        .kanban-column { background: rgba(0,0,0,0.2); border-radius: 16px; padding: 20px; border: 1px solid var(--glass-border); }
+        .kanban-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--glass-border); }
+        .priority-high { color: #FF3300; }
+        .priority-med { color: #FFB300; }
+        .priority-low { color: #00D4FF; }
+        .kanban-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .kanban-card:hover { border-color: var(--text-muted); transform: translateY(-3px); }
+        .kanban-card span.hu-id { font-size: 0.8rem; color: var(--primary); font-weight: bold; margin-bottom: 5px; display: block; }
+        .kanban-card p { font-size: 0.9rem; margin-bottom: 10px; }
+        .pts { font-size: 0.8rem; background: rgba(255,255,255,0.1); padding: 3px 8px; border-radius: 4px; float: right; }
+
+        /* Section 8: Sprints */
+        .timeline { position: relative; max-width: 800px; margin: 0 auto; padding-left: 40px; }
+        .timeline::before {
+            content: ''; position: absolute; left: 15px; top: 0; height: 100%; width: 2px;
+            background: linear-gradient(to bottom, var(--primary), var(--secondary));
+        }
+        .sprint-item { position: relative; margin-bottom: 40px; }
+        .sprint-item::before {
+            content: ''; position: absolute; left: -34px; top: 5px; width: 16px; height: 16px;
+            background: var(--bg); border: 3px solid var(--secondary); border-radius: 50%; z-index: 2;
+        }
+        .sprint-content { padding: 20px; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 16px; }
+
+        /* Section 9: Editor Mockup */
+        .editor-container {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 20px;
+            align-items: center;
+            background: #1E1E1E;
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+            padding: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+        .code-window { background: #2D2D2D; border-radius: 8px; overflow: hidden; }
+        .code-header { background: #3C3C3C; padding: 10px 15px; display: flex; align-items: center; gap: 10px; font-size: 0.8rem; font-weight: bold; color: #ccc; }
+        .code-dots { display: flex; gap: 5px; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+        .dot.r { background: #FF5F56; } .dot.y { background: #FFBD2E; } .dot.g { background: #27C93F; }
+        .code-body { padding: 20px; font-family: 'Fira Code', monospace; font-size: 0.9rem; color: #D4D4D4; min-height: 200px; white-space: pre-wrap;}
+        .syntax-keyword { color: #569CD6; }
+        .syntax-string { color: #CE9178; }
+        .syntax-function { color: #DCDCAA; }
+        
+        .translate-action { text-align: center; }
+        .translate-btn {
+            background: var(--glass-bg); border: 1px solid var(--secondary); color: var(--secondary);
+            width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; cursor: pointer; transition: all 0.3s;
+        }
+        .translate-btn:hover { background: var(--secondary); color: #fff; transform: rotate(180deg); }
+
+        @media (max-width: 800px) {
+            .editor-container { grid-template-columns: 1fr; }
+            .translate-btn { transform: rotate(90deg); margin: 0 auto; }
+            .translate-btn:hover { transform: rotate(270deg); }
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--glass-border);
+            padding: 40px 20px;
+            text-align: center;
+            background: rgba(11, 16, 32, 0.8);
+            backdrop-filter: blur(10px);
+        }
+        .footer-logo { font-size: 2rem; font-weight: 800; margin-bottom: 20px; }
+        .team-list { display: flex; justify-content: center; flex-wrap: wrap; gap: 15px; margin: 20px 0; }
+        .team-list span { background: var(--glass-bg); padding: 5px 15px; border-radius: 50px; font-size: 0.9rem; color: var(--text-muted); border: 1px solid var(--glass-border); }
+
+    </style>
+</head>
+<body>
+
+    <!-- Background Animations -->
+    <div class="bg-glow glow-1"></div>
+    <div class="bg-glow glow-2"></div>
+    <div class="bg-glow glow-3"></div>
+
+    <!-- HERO SECTION -->
+    <section class="hero reveal" id="inicio">
+        <div class="hero-badge"><i class="fa-solid fa-microchip"></i> IA & Transformers</div>
+        <h1>PYVA<br><span class="text-gradient">Traductor Inteligente</span></h1>
+        <p class="subtitle">Implementación de Arquitectura Transformer usando CodeT5 para Traducción Automática de Código de Python a Java.</p>
+        
+        <div class="hero-meta">
+            <div class="meta-item">
+                <strong><i class="fa-solid fa-graduation-cap"></i> Curso</strong>
+                Inteligencia Artificial
+            </div>
+            <div class="meta-item">
+                <strong><i class="fa-solid fa-calendar"></i> Semestre</strong>
+                2026-I
+            </div>
+            <div class="meta-item">
+                <strong><i class="fa-solid fa-users"></i> Equipo</strong>
+                Fuerza Popular
+            </div>
+        </div>
+
+        <a href="#problema" class="btn">Explorar Proyecto <i class="fa-solid fa-arrow-down"></i></a>
+    </section>
+
+    <!-- SECCIÓN 1: EL PROBLEMA -->
+    <section id="problema" class="reveal">
+        <h2 class="section-title">El <span class="text-gradient-orange">Problema</span></h2>
+        <div class="glass-panel" style="margin-bottom: 40px; text-align: center;">
+            <h3>La Necesidad del Desarrollador</h3>
+            <p style="color: var(--text-muted); max-width: 800px; margin: 15px auto;">Un desarrollador con experiencia en un lenguaje necesita traducir código automáticamente porque reescribir manualmente algoritmos consume horas y propaga errores.</p>
+        </div>
+        <div class="grid-4">
+            <div class="glass-panel problem-card">
+                <i class="fa-solid fa-hourglass-half"></i>
+                <h3>Pérdida de Tiempo</h3>
+                <p class="text-muted">Reescribir lógicas ya conocidas en un nuevo lenguaje es ineficiente.</p>
+            </div>
+            <div class="glass-panel problem-card">
+                <i class="fa-solid fa-bug"></i>
+                <h3>Errores Sintácticos</h3>
+                <p class="text-muted">Alta probabilidad de fallos humanos al no dominar la nueva sintaxis.</p>
+            </div>
+            <div class="glass-panel problem-card">
+                <i class="fa-solid fa-chart-line"></i>
+                <h3>Curva de Aprendizaje</h3>
+                <p class="text-muted">Aprender las prácticas idiomáticas de Java desde cero es complejo.</p>
+            </div>
+            <div class="glass-panel problem-card">
+                <i class="fa-solid fa-copy"></i>
+                <h3>Duplicación</h3>
+                <p class="text-muted">Crear y mantener el mismo algoritmo en dos lenguajes distintos.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 2: DESIGN THINKING -->
+    <section id="design-thinking" class="reveal">
+        <h2 class="section-title">Design <span class="text-gradient-blue">Thinking</span></h2>
+        
+        <div class="glass-panel" style="margin-bottom: 40px;">
+            <h3 style="margin-bottom: 20px; border-bottom: 1px solid var(--glass-border); padding-bottom: 10px;"><i class="fa-solid fa-brain" style="color:var(--secondary)"></i> 1. Empatizar</h3>
+            <p><strong>Público Objetivo:</strong> Desarrollador/a con experiencia en al menos un lenguaje.</p>
+            
+            <div class="empathy-map" style="margin-top: 30px;">
+                <div class="empathy-card">
+                    <h4><i class="fa-regular fa-comment"></i> Qué dice y hace</h4>
+                    <p class="text-muted">Dice: "Traducir este bucle a Java me toma horas".<br>Hace: Busca constantemente equivalencias en Google.</p>
+                </div>
+                <div class="empathy-center">
+                    <i class="fa-solid fa-user-astronaut"></i>
+                </div>
+                <div class="empathy-card">
+                    <h4><i class="fa-regular fa-lightbulb"></i> Qué piensa y siente</h4>
+                    <p class="text-muted">Piensa: "Si tradujera mi código, aprendería rápido".<br>Siente: Ansiedad, frustración y curiosidad.</p>
+                </div>
+                <div class="empathy-card">
+                    <h4><i class="fa-solid fa-ear-listen"></i> Qué oye</h4>
+                    <p class="text-muted">"Aprender Java es difícil, pero vale la pena para un buen sueldo en España".</p>
+                </div>
+                <div class="empathy-card">
+                    <h4><i class="fa-regular fa-eye"></i> Qué ve</h4>
+                    <p class="text-muted">Errores de traducción en herramientas actuales (ChatGPT) con librerías específicas.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="glass-panel">
+                <h3 style="margin-bottom: 15px;"><i class="fa-solid fa-crosshairs" style="color:var(--primary)"></i> 2. Definir</h3>
+                <p class="text-muted">Traducir la necesidad humana a una tarea técnica de Arquitectura Transformer (Code Translation). El sistema recibe Python y genera Java, manteniendo lógica y estructura.</p>
+            </div>
+            <div class="glass-panel">
+                <h3 style="margin-bottom: 15px;"><i class="fa-solid fa-wand-magic-sparkles" style="color:#8A2BE2"></i> 3. Idear (Selección)</h3>
+                <div class="ideation-tags">
+                    <span class="tag">GPT-4</span>
+                    <span class="tag">BERT</span>
+                    <span class="tag">PLBART</span>
+                    <span class="tag winner"><i class="fa-solid fa-crown"></i> CodeT5</span>
+                    <span class="tag">LSTM</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 3: ARQUITECTURA -->
+    <section id="arquitectura" class="reveal">
+        <h2 class="section-title">Arquitectura <span class="text-gradient">Transformer</span></h2>
+        <div class="glass-panel">
+            <p class="text-center text-muted mb-4">Pipeline de procesamiento de datos y modelo de Inteligencia Artificial.</p>
+            <div class="pipeline">
+                <div class="pipe-node">
+                    <i class="fa-brands fa-python"></i>
+                    <h4>Input</h4>
+                    <span class="text-muted" style="font-size:0.8rem">Código Python</span>
+                </div>
+                <i class="fa-solid fa-arrow-right pipe-arrow"></i>
+                <div class="pipe-node">
+                    <i class="fa-solid fa-cubes"></i>
+                    <h4>Tokenizer</h4>
+                    <span class="text-muted" style="font-size:0.8rem">Procesamiento léxico</span>
+                </div>
+                <i class="fa-solid fa-arrow-right pipe-arrow"></i>
+                <div class="pipe-node" style="border-color: var(--primary); box-shadow: 0 0 15px rgba(255,107,0,0.2);">
+                    <i class="fa-solid fa-network-wired"></i>
+                    <h4 class="text-gradient-orange">CodeT5</h4>
+                    <span class="text-muted" style="font-size:0.8rem">Modelo Base (Fine-tuning)</span>
+                </div>
+                <i class="fa-solid fa-arrow-right pipe-arrow"></i>
+                <div class="pipe-node">
+                    <i class="fa-solid fa-code"></i>
+                    <h4>Post-Proc.</h4>
+                    <span class="text-muted" style="font-size:0.8rem">Ajuste sintáctico</span>
+                </div>
+                <i class="fa-solid fa-arrow-right pipe-arrow"></i>
+                <div class="pipe-node">
+                    <i class="fa-brands fa-java"></i>
+                    <h4>Output</h4>
+                    <span class="text-muted" style="font-size:0.8rem">Código Java</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 4: DATOS -->
+    <section id="datos" class="reveal">
+        <h2 class="section-title">Fuentes de <span class="text-gradient-blue">Datos</span></h2>
+        <div class="grid-4">
+            <div class="glass-panel data-card">
+                <i class="fa-brands fa-kaggle" style="font-size:2rem; color:#20BEFF"></i>
+                <div class="percent">35%</div>
+                <h4>Kaggle</h4>
+                <p class="text-muted" style="font-size:0.8rem">Datasets de programación y repositorios.</p>
+            </div>
+            <div class="glass-panel data-card">
+                <i class="fa-brands fa-github" style="font-size:2rem; color:#fff"></i>
+                <div class="percent">40%</div>
+                <h4>GitHub</h4>
+                <p class="text-muted" style="font-size:0.8rem">Proyectos públicos (Java y Python).</p>
+            </div>
+            <div class="glass-panel data-card">
+                <i class="fa-solid fa-globe" style="font-size:2rem; color:var(--primary)"></i>
+                <div class="percent">15%</div>
+                <h4>Web Scraping</h4>
+                <p class="text-muted" style="font-size:0.8rem">Documentación oficial y educativa.</p>
+            </div>
+            <div class="glass-panel data-card">
+                <i class="fa-solid fa-keyboard" style="font-size:2rem; color:var(--secondary)"></i>
+                <div class="percent">10%</div>
+                <h4>Manual</h4>
+                <p class="text-muted" style="font-size:0.8rem">Casos específicos creados por el equipo.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 5: MODELO (CodeT5) -->
+    <section id="modelo" class="reveal">
+        <div class="glass-panel" style="background: linear-gradient(180deg, rgba(255,107,0,0.05) 0%, rgba(0,0,0,0) 100%); border-top: 2px solid var(--primary);">
+            <div class="grid-2" style="align-items: center;">
+                <div>
+                    <h2 style="font-size: 2.5rem; margin-bottom: 20px;">¿Por qué <span class="text-gradient-orange">CodeT5</span>?</h2>
+                    <ul style="list-style: none; color: var(--text-muted);">
+                        <li style="margin-bottom: 15px;"><i class="fa-solid fa-check text-gradient-orange" style="margin-right:10px;"></i> <strong>Pre-entrenamiento Especializado:</strong> Entrenado con millones de ejemplos de código.</li>
+                        <li style="margin-bottom: 15px;"><i class="fa-solid fa-check text-gradient-orange" style="margin-right:10px;"></i> <strong>Arquitectura Encoder-Decoder:</strong> Perfecta para tareas de traducción (Text-to-Text).</li>
+                        <li style="margin-bottom: 15px;"><i class="fa-solid fa-check text-gradient-orange" style="margin-right:10px;"></i> <strong>Eficiencia:</strong> Tamaño compacto que garantiza baja latencia (< 200ms).</li>
+                        <li style="margin-bottom: 15px;"><i class="fa-solid fa-check text-gradient-orange" style="margin-right:10px;"></i> <strong>Rendimiento:</strong> Superior en traducción Python-Java (CodeBLEU ~0.74).</li>
+                    </ul>
+                </div>
+                <div style="text-align: center;">
+                    <i class="fa-solid fa-microchip text-gradient-orange" style="font-size: 10rem; filter: drop-shadow(0 0 30px rgba(255,107,0,0.5));"></i>
+                    <h3 style="margin-top:20px;">Estrategia: Fine-Tuning</h3>
+                    <p class="text-muted">Ajuste fino con dataset específico para maximizar precisión.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 6: MÉTRICAS -->
+    <section id="metricas" class="reveal">
+        <h2 class="section-title">Métricas de <span class="text-gradient">Éxito</span></h2>
+        <div class="dashboard">
+            <!-- BLEU Score -->
+            <div class="glass-panel metric-item">
+                <svg viewBox="0 0 36 36" class="circular-chart">
+                    <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    <!-- stroke-dasharray = % * 100 / 100 -->
+                    <path class="circle circle-orange" stroke-dasharray="40, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    <text x="18" y="20.35" class="percentage">> 40</text>
+                </svg>
+                <div class="metric-label">BLEU Score</div>
+            </div>
+            
+            <!-- Accuracy -->
+            <div class="glass-panel metric-item">
+                <svg viewBox="0 0 36 36" class="circular-chart">
+                    <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    <path class="circle circle-blue" stroke-dasharray="85, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    <text x="18" y="20.35" class="percentage">> 85%</text>
+                </svg>
+                <div class="metric-label">Accuracy</div>
+            </div>
+
+            <!-- Latency -->
+            <div class="glass-panel metric-item">
+                <svg viewBox="0 0 36 36" class="circular-chart">
+                    <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    <path class="circle circle-purple" stroke-dasharray="90, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    <text x="18" y="20.35" class="percentage">< 200</text>
+                </svg>
+                <div class="metric-label">Latencia (ms)</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 7: PRODUCT BACKLOG -->
+    <section id="backlog" class="reveal">
+        <h2 class="section-title">Product Backlog <span class="text-gradient-orange">(Scrum)</span></h2>
+        <div class="kanban-board">
+            
+            <!-- ALTA -->
+            <div class="kanban-column">
+                <div class="kanban-header">
+                    <h3 class="priority-high"><i class="fa-solid fa-fire"></i> Alta Prioridad</h3>
+                </div>
+                
+                <div class="kanban-card">
+                    <span class="hu-id">HU-04</span>
+                    <span class="pts">13 pts</span>
+                    <p>Configurar el entrenamiento (Fine-tuning) y guardar los checkpoints.</p>
+                </div>
+                <div class="kanban-card">
+                    <span class="hu-id">HU-05</span>
+                    <span class="pts">8 pts</span>
+                    <p>Como Data Engineer, quiero extraer pares Python-Java automáticamente.</p>
+                </div>
+                <div class="kanban-card">
+                    <span class="hu-id">HU-01</span>
+                    <span class="pts">5 pts</span>
+                    <p>Como Data Scientist, quiero limpiar y tokenizar el dataset.</p>
+                </div>
+                <div class="kanban-card">
+                    <span class="hu-id">HU-06</span>
+                    <span class="pts">5 pts</span>
+                    <p>Como QA, quiero evaluar el modelo con BLEU y Accuracy.</p>
+                </div>
+                <div class="kanban-card">
+                    <span class="hu-id">HU-02</span>
+                    <span class="pts">3 pts</span>
+                    <p>Como Desarrollador, quiero implementar el pipeline en Hugging Face.</p>
+                </div>
+            </div>
+
+            <!-- MEDIA -->
+            <div class="kanban-column">
+                <div class="kanban-header">
+                    <h3 class="priority-med"><i class="fa-solid fa-bolt"></i> Media Prioridad</h3>
+                </div>
+                
+                <div class="kanban-card">
+                    <span class="hu-id">HU-03</span>
+                    <span class="pts">8 pts</span>
+                    <p>Como Usuario, quiero ingresar código Python y recibir su equivalente en Java.</p>
+                </div>
+                <div class="kanban-card">
+                    <span class="hu-id">HU-07</span>
+                    <span class="pts">5 pts</span>
+                    <p>Como DevOps, quiero desplegar el modelo en Hugging Face Spaces o Railway.</p>
+                </div>
+            </div>
+
+            <!-- BAJA -->
+            <div class="kanban-column">
+                <div class="kanban-header">
+                    <h3 class="priority-low"><i class="fa-solid fa-ice-cream"></i> Baja Prioridad</h3>
+                </div>
+                
+                <div class="kanban-card">
+                    <span class="hu-id">HU-08</span>
+                    <span class="pts">2 pts</span>
+                    <p>Como Usuario, quiero ver ejemplos predefinidos para probar el traductor.</p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- SECCIÓN 8: SPRINTS -->
+    <section id="sprints" class="reveal">
+        <h2 class="section-title">Plan de <span class="text-gradient-blue">Sprints</span></h2>
+        <div class="timeline">
+            <div class="sprint-item">
+                <div class="sprint-content">
+                    <h3 class="text-gradient-orange">Sprint 1: Datos y Pipeline Base</h3>
+                    <p class="text-muted mt-2"><strong>Objetivo:</strong> Tener los datos listos y el modelo pre-entrenado cargado sin errores.</p>
+                    <p class="text-muted"><i class="fa-solid fa-triangle-exclamation" style="color:#FFB300"></i> Resolución de bloqueos de tokenización.</p>
+                </div>
+            </div>
+            <div class="sprint-item">
+                <div class="sprint-content">
+                    <h3 class="text-gradient-blue">Sprint 2: Fine-Tuning y Evaluación</h3>
+                    <p class="text-muted mt-2"><strong>Objetivo:</strong> El modelo debe aprender la tarea específica de traducción.</p>
+                    <p class="text-muted"><i class="fa-solid fa-chart-line" style="color:var(--secondary)"></i> Monitoreo de Loss vs Epochs y validación de métricas base.</p>
+                </div>
+            </div>
+            <div class="sprint-item">
+                <div class="sprint-content">
+                    <h3 style="color:#8A2BE2">Sprint 3: Despliegue e Interfaz</h3>
+                    <p class="text-muted mt-2"><strong>Objetivo:</strong> El usuario final interactúa con el modelo (Streamlit/FastAPI).</p>
+                    <p class="text-muted"><i class="fa-solid fa-rocket" style="color:#8A2BE2"></i> Pruebas cualitativas y manejo de Edge Cases.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 9: RESULTADO ESPERADO -->
+    <section id="resultado" class="reveal">
+        <h2 class="section-title">Resultado <span class="text-gradient">Esperado</span></h2>
+        <div class="editor-container">
+            <!-- Python Side -->
+            <div class="code-window">
+                <div class="code-header">
+                    <div class="code-dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+                    main.py (Python)
+                </div>
+                <div class="code-body"><span class="syntax-keyword">def</span> <span class="syntax-function">suma</span>(a, b):
+    <span class="syntax-string">"""Calcula la suma"""</span>
+    <span class="syntax-keyword">return</span> a + b</div>
+            </div>
+
+            <!-- Translate Action -->
+            <div class="translate-action">
+                <div class="translate-btn" onclick="animateTranslation()">
+                    <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                </div>
+                <div style="margin-top:10px; font-size: 0.8rem; color:var(--text-muted)">CodeT5 Magic</div>
+            </div>
+
+            <!-- Java Side -->
+            <div class="code-window">
+                <div class="code-header">
+                    <div class="code-dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+                    Main.java (Java)
+                </div>
+                <div class="code-body" id="java-output" style="opacity:0.5;">Esperando traducción...</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 10: IMPACTO -->
+    <section id="impacto" class="reveal">
+        <h2 class="section-title">Impacto del <span class="text-gradient-orange">Proyecto</span></h2>
+        <div class="grid-4">
+            <div class="glass-panel text-center">
+                <i class="fa-solid fa-stopwatch text-gradient-orange" style="font-size:3rem; margin-bottom:15px"></i>
+                <h4>Reduce Tiempo</h4>
+                <p class="text-muted" style="font-size:0.9rem">Acelera drásticamente la migración de código legacy.</p>
+            </div>
+            <div class="glass-panel text-center">
+                <i class="fa-solid fa-book-open text-gradient-blue" style="font-size:3rem; margin-bottom:15px"></i>
+                <h4>Facilita Aprendizaje</h4>
+                <p class="text-muted" style="font-size:0.9rem">Sirve como herramienta educativa para aprender sintaxis Java.</p>
+            </div>
+            <div class="glass-panel text-center">
+                <i class="fa-solid fa-shield-halved" style="color:#27C93F; font-size:3rem; margin-bottom:15px"></i>
+                <h4>Menos Errores</h4>
+                <p class="text-muted" style="font-size:0.9rem">Disminuye la probabilidad de errores de tipeo y sintaxis.</p>
+            </div>
+            <div class="glass-panel text-center">
+                <i class="fa-solid fa-robot" style="color:#8A2BE2; font-size:3rem; margin-bottom:15px"></i>
+                <h4>Automatización</h4>
+                <p class="text-muted" style="font-size:0.9rem">Integra IA moderna en flujos de trabajo de ingeniería.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-logo text-gradient">PYVA</div>
+        <p class="text-muted">Universidad Andina del Cusco | Curso: Inteligencia Artificial</p>
+        <div class="team-list">
+            <span>Yajaira Huarcaya</span>
+            <span>Anthony La Torre</span>
+            <span>Dante Socualaya (SM)</span>
+            <span>Diego Tresierra</span>
+        </div>
+        <p style="font-size:0.8rem; color:var(--glass-border); margin-top:20px;">&copy; 2026 Equipo Fuerza Popular</p>
+    </footer>
+
+    <!-- Scripts para Interactividad -->
+    <script>
+        // Scroll Animation Observer
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.15
+        };
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    
+                    // Si es la sección de métricas, anima los círculos
+                    if(entry.target.id === 'metricas') {
+                        document.querySelectorAll('.circle').forEach(circle => {
+                            // Fuerza el redibujo para la animación
+                            circle.style.transition = 'none';
+                            let targetDash = circle.getAttribute('stroke-dasharray');
+                            circle.setAttribute('stroke-dasharray', '0, 100');
+                            setTimeout(() => {
+                                circle.style.transition = 'stroke-dasharray 1.5s ease-out';
+                                circle.setAttribute('stroke-dasharray', targetDash);
+                            }, 100);
+                        });
+                    }
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(section => {
+            observer.observe(section);
+        });
+
+        // Simulación de Editor
+        function animateTranslation() {
+            const javaOutput = document.getElementById('java-output');
+            javaOutput.style.opacity = '1';
+            javaOutput.innerHTML = '<span style="color:#00D4FF">Traduciendo...</span>';
+            
+            setTimeout(() => {
+                const javaCode = `<span class="syntax-keyword">public static</span> <span class="syntax-keyword">int</span> <span class="syntax-function">suma</span>(<span class="syntax-keyword">int</span> a, <span class="syntax-keyword">int</span> b) {\n    <span class="syntax-keyword">return</span> a + b;\n}`;
+                
+                javaOutput.innerHTML = '';
+                let i = 0;
+                // Simple typewriter effect for the code snippet
+                javaOutput.innerHTML = javaCode; // Direct injection for formatting preservation
+                
+                // Add a little glow effect to show success
+                javaOutput.parentElement.style.boxShadow = '0 0 20px rgba(0, 212, 255, 0.4)';
+                setTimeout(() => {
+                    javaOutput.parentElement.style.boxShadow = 'none';
+                }, 1000);
+
+            }, 800);
+        }
+    </script>
+</body>
+</html>
